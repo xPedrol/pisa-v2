@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PISA: tênis para cada chão</title>
+<meta name="description" content="Cinco tênis, cinco chãos: asfalto, quadra, granilite, terra e caquinho. Ande pela página e escolha o seu.">
+<meta name="claude:search" content="Página da PISA, loja fictícia de tênis, em versão fotográfica. A pessoa caminha vista de cima por cinco chãos brasileiros, conhece os modelos Corre, Salta, Arrasta, Sobe e Fica, deixa pegadas molhadas na calçada e escolhe tamanho.">
+<meta name="theme-color" content="#D6D8D6">
+<meta property="og:title" content="PISA: tênis para cada chão"><meta property="og:description" content="Cinco tênis, cinco chãos."><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://xpedrol.github.io/pisa-v2/"><meta property="og:image" content="https://xpedrol.github.io/pisa-v2/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="O nome PISA em pedra preta numa calçada branca, com um par de tênis amarelos parado em cima"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23D6D8D6'/%3E%3Cpath d='M9 26V6h9a7 7 0 0 1 0 14h-4v6z' fill='%2323282B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400..700&display=swap">
+<link rel="preload" as="image" href="img/calcada.webp" media="(min-aspect-ratio: 17/20)" fetchpriority="high">
+<link rel="preload" as="image" href="img/calcada-alta.webp" media="(max-aspect-ratio: 17/20)" fetchpriority="high">
+<link rel="preload" as="image" href="img/corre-cima.webp">
+<link rel="stylesheet" href="comum.css">
+<script>for (const n of ['pagereveal', 'pageswap']) addEventListener(n, e => { const v = e.viewTransition; if (v) for (const p of [v.ready, v.finished, v.updateCallbackDone]) p?.catch(() => {}); });</script>
+<style>
+.chao{ position:relative; overflow:hidden; background:#555 }
+
+/* base sem animação: blocos em pilha (também vale para movimento reduzido) */
+.hero{ position:relative; height:var(--vh); min-height:560px; overflow:hidden }
+.pedra{ position:absolute; inset:0; --lc:max(100vw,min(calc(var(--vh)*1.778),111vw)); background:url(img/calcada.webp) top center/var(--lc) auto no-repeat, url(img/calcada-lisa.webp) center calc(var(--lc)*.5625)/var(--lc) auto repeat-y }
+.hero .placa{ position:absolute; left:var(--margem); bottom:var(--margem) } [data-placa=hero] p{ font-size:26px; line-height:1.15; margin-bottom:20px; font-weight:600 }
+.hero .par-parado{ top:76%; height:44vh }
+.chao{ min-height:var(--vh) } .chao .placa{ position:absolute; left:var(--margem); bottom:var(--margem) }
+#pes{ display:none }
+
+/* caminhada ligada à rolagem */
+.anda .caminho{ height:var(--curso) }
+.anda .palco{ position:sticky; top:0; height:var(--vh); overflow:hidden; background:#444 }
+.anda .palco > .hero, .anda .palco > .chao, .anda .palco > .meio{ position:absolute; left:0; right:0; top:0; will-change:transform; min-height:0 }
+.anda .palco .par-parado{ display:none }
+.anda .chao{ height:var(--longo); overflow:visible } .anda .chao::after{ content:""; position:absolute; inset:0; box-shadow:inset 0 10px 14px -8px #0009, inset 0 -8px 12px -8px #000a; pointer-events:none }
+.anda .placas{ position:absolute; z-index:6; left:var(--margem); bottom:var(--margem) }
+.anda .placas .placa{ position:absolute; left:0; bottom:0; visibility:hidden; clip-path:inset(100% 0 0 0); transform:translateY(24px); transition:clip-path .28s var(--desce),transform .28s var(--desce),visibility 0s .28s }
+.anda .placas .ativa{ visibility:visible; clip-path:inset(0); transform:none; transition:clip-path .6s .2s var(--assenta),transform .6s .2s var(--assenta),visibility 0s .2s }
+.anda #pes{ display:block; position:absolute; inset:0; z-index:4; pointer-events:none }
+.pe{ position:absolute; left:0; top:0; will-change:transform } .pe img{ position:absolute; left:50%; top:50%; height:100%; width:auto; translate:-50% -50% }
+.pe .sombra{ height:126.67%; mix-blend-mode:multiply }
+.pe.dir .espelho{ transform:scaleX(-1) } .espelho{ position:absolute; inset:0 }
+.marca{ position:absolute; background:#2f1005; mix-blend-mode:multiply; -webkit-mask:var(--sola) center/contain no-repeat; mask:var(--sola) center/contain no-repeat; opacity:0; transition:opacity .25s }
+.marca.fica{ opacity:.5 }
+.atalhos{ position:absolute; z-index:6; right:var(--margem); bottom:var(--margem); display:none; list-style:none; padding:6px; background:var(--claro); border-radius:3px }
+.anda .atalhos{ display:block } .atalhos a{ display:flex; align-items:center; min-height:40px; min-width:104px; padding:0 14px; text-decoration:none; font-weight:600; border-radius:2px } .atalhos a:hover{ background:var(--calcario) } .atalhos a[aria-current]{ background:var(--basalto); color:var(--claro) }
+
+/* rosto não usa tênis: portas de loja que emperram no joelho */
+.portas{ position:relative; background:#15181a }
+.fachada{ position:relative; height:var(--vh); overflow:hidden; --rotulo:112px }
+.vaos{ --g:16px; position:absolute; inset:0; display:flex; gap:var(--g); padding:0 var(--g); list-style:none }
+.vaos li{ position:relative; flex:var(--vao) 1 0; min-width:0 }
+.vaos li::before, .vaos::after{ content:""; position:absolute; z-index:4; top:0; bottom:0; left:calc(-1*var(--g)); width:var(--g); background:linear-gradient(90deg,#0f1112,#5f6667 22%,#a3a9a8 40%,#7b8181 48%,#2a2f30 52%,#1a1d1e 62%,#6b7172 80%,#141617) }
+.vaos::after{ left:auto; right:0 }
+.cena{ position:absolute; left:0; right:0; bottom:var(--rotulo); height:calc(var(--sobe,50vh) + 34px); overflow:hidden; background:#333 } .cena img{ width:100%; height:100%; object-fit:cover; object-position:var(--foco) 100% }
+.cena::after{ content:""; position:absolute; inset:0; background:linear-gradient(#0a0c0dcc,#0a0c0d00 26%,#0a0c0d00 90%,#0a0c0d66) }
+.chapa{ position:absolute; z-index:2; left:0; right:0; top:0; height:calc(100% - var(--rotulo)); will-change:transform; filter:drop-shadow(0 16px 14px #000b) }
+.chapa canvas{ display:block; width:100%; height:100% }
+.chapa::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:22px; background:linear-gradient(#8f9796,#c4cac8 18%,#737a7a 42%,#3a4041 80%,#111415) } .chapa::before{ content:""; position:absolute; z-index:1; left:50%; bottom:6px; width:74px; height:9px; margin-left:-37px; border-radius:5px; background:#15181a; box-shadow:0 1px 0 #d6dcda99 }
+.chapa.unica{ display:none }
+.rotulo{ position:absolute; z-index:3; left:0; right:0; bottom:0; height:var(--rotulo); padding:18px 14px 0; color:var(--claro); text-decoration:none; background:url(img/chao-arrasta-p.webp) center/600px; box-shadow:inset 0 0 0 200px #1d2224d9, inset 0 3px 0 #ffffff40, inset 0 14px 14px -8px #000c }
+.rotulo::after{ content:""; position:absolute; inset:calc(-1*var(--sobe,50vh)) 0 0 0 } .rotulo b{ display:block; font:900 clamp(18px,1.86vw,40px)/.95 var(--letreiro); white-space:nowrap } .rotulo span{ display:inline-block; margin-top:9px; font-weight:600; text-decoration:underline; text-underline-offset:5px } .rotulo:hover span{ text-decoration-thickness:3px }
+.portas :focus-visible{ outline-color:var(--faixa); outline-offset:-6px; box-shadow:inset 0 0 0 200px #1d2224d9 }
+.anda .portas{ height:calc(var(--vh)*2.5) } .anda .fachada{ position:sticky; top:0 }
+.uma .portas{ height:calc(var(--vh)*5.4) } .uma .fachada{ --rotulo:104px } .uma .vaos{ --g:12px } .uma .vaos li{ position:absolute; inset:0 var(--g); visibility:hidden } .uma .vaos li.vez{ visibility:visible } .uma .vaos li::before{ display:none } .uma .vaos::before{ content:""; position:absolute; z-index:4; top:0; bottom:0; left:0; width:var(--g); background:linear-gradient(90deg,#0f1112,#5f6667 30%,#a3a9a8 50%,#1a1d1e) }
+.uma .vaos .chapa{ display:none } .uma .chapa.unica{ display:block; left:12px; right:12px } .uma .rotulo{ padding:18px 16px 0 } .uma .rotulo b{ font-size:42px }
+html:not(.anda) .portas{ background:var(--calcario) } html:not(.anda) .chapa{ display:none } html:not(.anda) .fachada{ height:auto; padding-top:calc(var(--margem) + 90px) } html:not(.anda) .portas h2{ position:static; width:auto; height:auto; clip-path:none; padding:0 var(--margem) 40px; font:900 clamp(64px,11vw,176px)/.8 var(--letreiro) } html:not(.anda) .vaos{ position:static; flex-wrap:wrap } html:not(.anda) .vaos li{ min-width:min(260px,100%); height:70vh; margin-bottom:16px } html:not(.anda) .vaos li::before, html:not(.anda) .vaos::after{ display:none } html:not(.anda) .cena{ height:auto; top:0 }
+
+
+/* pise aqui */
+.pise{ position:relative; height:var(--vh); min-height:600px; overflow:hidden; background:url(img/calcada-vazia.webp) center/cover; box-shadow:inset 0 14px 18px -12px #0008 }
+.pise canvas{ position:absolute; inset:0; width:100%; height:100%; mix-blend-mode:multiply; pointer-events:none }
+.pise .pisar{ position:absolute; inset:0; width:100%; touch-action:manipulation; cursor:crosshair } .pise .pisar:focus-visible{ outline-offset:-8px; box-shadow:none }
+.pise .placa{ position:absolute; pointer-events:none; left:50%; top:50%; transform:translate(-50%,-50%); width:auto; padding:26px 34px 24px; text-align:center } .pise .placa h2{ font-size:clamp(72px,9vw,132px); text-transform:none } .pise .placa p{ margin-top:12px }
+.solas{ position:absolute; left:50%; bottom:var(--margem); transform:translateX(-50%); display:flex; background:var(--claro); padding:6px; border-radius:3px }
+.solas button{ width:clamp(62px,8vw,92px); padding:10px 0 8px; font-weight:600; font-size:16px; border-radius:2px } .solas button:hover{ background:var(--calcario) } .solas button[aria-pressed=true]{ background:var(--basalto); color:var(--claro) }
+.solas i{ display:block; height:64px; margin-bottom:6px; background:currentColor; -webkit-mask:var(--sola) center/contain no-repeat; mask:var(--sola) center/contain no-repeat }
+
+/* meio-fio */
+.vitrine{ position:relative; height:var(--vh); min-height:620px; overflow:hidden; background:#A9B1B8; --linha:58%; --larg:max(100vw,calc(max(var(--vh),620px)*2.12)); --passo:min(17.6vw,330px) }
+.vitrine .rua{ position:absolute; left:50%; width:var(--larg); height:calc(var(--larg)*.5581); top:calc(var(--linha) - var(--larg)*.5581*.492); transform:translateX(-50%); background:url(img/meio-fio.webp) center/100% 100% }
+.vitrine h2{ position:absolute; left:var(--margem); top:calc(var(--margem) + 72px) }
+.pares{ position:absolute; inset:0; display:flex; justify-content:center; gap:1.4vw; list-style:none; padding:0 }
+.pares a{ position:relative; display:block; width:var(--passo); height:100%; text-decoration:none; color:var(--claro) }
+.pares .t{ position:absolute; left:0; width:100%; bottom:calc(100% - var(--linha)) } .pares .t img{ width:100%; height:auto; transform-origin:86% 98%; transition:transform .45s var(--assenta) }
+.pares .t::before{ content:""; position:absolute; left:2%; right:1%; bottom:-5px; height:13px; border-radius:50%; background:#0b0d10; filter:blur(5px); opacity:.72; transition:left .45s var(--assenta),opacity .45s }
+.pares a:hover .t img, .pares a:focus-visible .t img{ transform:rotate(11deg) } .pares a:hover .t::before, .pares a:focus-visible .t::before{ left:45%; opacity:.6 }
+.pares .d{ position:absolute; left:0; top:calc(var(--linha) + max(var(--vh),620px)*.215); padding-left:4px } .pares strong{ display:block; font:900 clamp(38px,4vw,62px)/.8 var(--letreiro) } .pares .d span{ display:block; margin-top:10px }
+.pares .d .u{ text-decoration:underline; text-underline-offset:5px; font-weight:600; margin-top:4px }
+.vitrine::after{ content:""; position:absolute; inset:auto 0 0 0; height:26%; background:linear-gradient(#14171900,#141719b0 45%); pointer-events:none } .pares{ z-index:1 } .pares a:focus-visible{ outline:3px solid var(--faixa); outline-offset:-6px; box-shadow:none }
+
+/* rodapé: a calçada depois da chuva */
+.fim{ position:relative; min-height:max(74vh,calc(56.25vw*.86)); overflow:hidden; background:var(--basalto); color:var(--claro) }
+.fim .pedra{ filter:brightness(.47) contrast(1.25) saturate(1.25) } .fim .brilho{ position:absolute; inset:0; background:radial-gradient(60% 45% at 24% 12%,#cfe0ee3d,transparent),radial-gradient(40% 30% at 82% 58%,#cfe0ee26,transparent); mix-blend-mode:screen }
+.fim .texto{ position:absolute; left:0; right:0; bottom:0; padding:90px var(--margem) var(--margem); display:flex; flex-wrap:wrap; gap:10px 40px; justify-content:space-between; align-items:flex-end; background:linear-gradient(#0f121400,#0f1214cc 60%) } .fim p{ max-width:62ch; font-size:16px } .fim nav{ display:flex; gap:26px } .fim a{ display:inline-flex; align-items:center; min-height:44px; text-underline-offset:5px }
+.fim :focus-visible{ outline-color:var(--faixa); box-shadow:none }
+
+@media (max-aspect-ratio:17/20){
+  .hero .pedra, .fim .pedra{ --desce-nome:min(60px,14vw); background:url(img/calcada-alta.webp) 0 var(--desce-nome)/100% auto no-repeat, url(img/calcada-alta-lisa.webp) 0 calc(177.78vw + var(--desce-nome))/100% auto repeat-y }
+}
+@media (max-width:760px){
+  .placas, .anda .placas{ right:var(--margem) } .placas .placa{ width:100% !important } [data-placa=hero] p{ font-size:21px; margin-bottom:12px }
+  .anda .atalhos{ display:none }
+  .vitrine{ --linha:56%; --passo:66vw } .pares{ overflow-x:auto; justify-content:flex-start; gap:7vw; padding:0 17vw; scroll-snap-type:x mandatory; scrollbar-width:none } .pares li{ flex:none; scroll-snap-align:center } .pares strong{ font-size:58px }
+  .pise .placa{ top:36%; width:calc(100vw - 2*var(--margem)) } .solas{ width:calc(100vw - 2*var(--margem)); justify-content:space-between } .solas button{ flex:1; min-width:0 } .solas i{ height:52px }
+  .fim{ min-height:max(96vh,150vw) }
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#vitrine">Pular para a escolha do tênis</a>
+<header class="topo">
+  <a class="placa-p" href="#inicio">Pisa</a>
+  <nav aria-label="Principal"><a class="placa-p" href="#vitrine">Tênis</a><button class="placa-p" type="button" data-sacola aria-haspopup="dialog">Sacola <b data-conta>0</b></button></nav>
+</header>
+
+<main>
+  <section class="caminho" id="inicio" aria-label="Os cinco tênis e seus chãos"><div class="palco"></div></section>
+
+  <section class="portas" id="rosto" aria-labelledby="t-rosto"><div class="fachada"><h2 class="so-leitor" id="t-rosto">Rosto não usa tênis.</h2><ul class="vaos"></ul><div class="chapa unica" aria-hidden="true"><canvas></canvas></div></div></section>
+
+  <section class="pise" id="pise" aria-labelledby="t-pise">
+    <canvas aria-hidden="true"></canvas>
+    <button class="pisar" type="button" aria-label="Pisar na calçada"></button>
+    <div class="placa"><h2 id="t-pise">Pise aqui.</h2><p>A sola está molhada. Daqui a pouco seca.</p></div>
+    <div class="solas" role="group" aria-label="Escolha a sola"></div>
+  </section>
+
+  <section class="vitrine" id="vitrine" aria-labelledby="t-vitrine">
+    <div class="rua" aria-hidden="true"></div>
+    <h2 class="grande" id="t-vitrine">Agora você.</h2>
+    <ul class="pares"></ul>
+  </section>
+</main>
+
+<footer class="fim">
+  <div class="pedra" aria-hidden="true"></div><div class="brilho" aria-hidden="true"></div>
+  <div class="texto"><p>Marca inventada, feita como estudo. Os tênis, os preços e as pessoas das fotos não existem: as imagens foram geradas por IA. Nada é cobrado.</p><nav aria-label="Rodapé"><a href="https://xpedrol.github.io/pisa/">Ver a Pisa em 3D</a><a href="#inicio">Voltar à calçada</a></nav></div>
+</footer>
+
+<dialog aria-labelledby="t-caixa"></dialog>
+<p class="so-leitor" aria-live="polite" data-aviso></p>
+
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script type="module">
+import { $, $$, clamp, lerp, suave, raiz, calmo, real, TENIS, link, par, textura, imagem, fonte, LETRA, vesteChao, gasta, pintaNoChao, iniciaSacola } from './comum.js';
+
+
+// ---------- marcação ----------
+const palco = $('.palco');
+const placa = t => `<div class="placa" data-placa="${t.id}"><div class="linha"><h2>${t.nome}</h2><p class="preco">${real(t.preco)}</p></div><p class="frase">${t.frase}</p><p class="onde">${t.onde}</p><a class="botao" href="${link(t.id)}">Ver tênis<span class="so-leitor">: ${t.nome}</span></a></div>`;
+const heroPlaca = `<div class="placa" data-placa="hero"><p>Um tênis para cada chão.</p><a class="botao" href="#corre">Começar a andar</a></div>`;
+palco.innerHTML = `<div class="hero"><div class="pedra"></div><h1 class="so-leitor">Pisa</h1>${par('corre')}${calmo ? heroPlaca : ''}</div><div class="meio" aria-hidden="true"></div>`
+  + TENIS.map(t => `<article class="chao"${calmo ? ` id="${t.id}"` : ''} data-chao="${t.id}">${textura(t.id)}<canvas class="nome-chao" aria-hidden="true"></canvas>${par(t.id)}${calmo ? placa(t) : ''}</article>`).join('')
+  + (calmo ? '' : `<div id="pes" aria-hidden="true">${['esq', 'dir'].map(l => `<div class="pe ${l}"><div class="espelho s"><img class="sombra" src="img/corre-sombra.webp" alt=""></div><div class="espelho t"><img class="a" src="img/corre-cima.webp" alt=""><img class="b" src="img/corre-cima.webp" alt=""></div></div>`).join('')}</div>
+    <div class="placas">${heroPlaca}${TENIS.map(placa).join('')}</div>
+    <ul class="atalhos" aria-label="Ir para um chão">${TENIS.map(t => `<li><a href="#${t.id}">${t.nome}</a></li>`).join('')}</ul>`);
+$('.vaos').innerHTML = TENIS.map(t => `<li style="--vao:${t.vao};--foco:${t.foco}"><div class="cena"><img src="img/cena-${t.id}.webp" alt="${t.cena}" loading="lazy" decoding="async"></div><div class="chapa" aria-hidden="true"><canvas></canvas></div><a class="rotulo" href="${link(t.id)}"><b>${t.placa}</b><span>Ver o ${t.nome}</span></a></li>`).join('');
+$('.solas').innerHTML = TENIS.map((t, i) => `<button type="button" data-sola="${t.id}" aria-pressed="${!i}"><i style="--sola:url(img/sola-${t.id}.webp)"></i>${t.nome}</button>`).join('');
+$('.pares').innerHTML = TENIS.map(t => `<li><a href="${link(t.id)}"><span class="t"><img src="img/${t.id}-perfil.webp" alt="" loading="lazy" decoding="async"></span><span class="d"><strong>${t.nome}</strong><span>${real(t.preco)}</span><span class="u">Ver tênis</span></span></a></li>`).join('');
+
+// ---------- medidas ----------
+const chaos = $$('.chao'), pes = $$('.pe'), caminho = $('.caminho');
+let W, H, PE, C, L, K, B0, FIM, BFIM, curso = 0, toque = false, marcas = [];
+const noCorpo = D => D + B0 + (H * (W < 760 ? .60 : .5) - B0) * suave(0, H * 1.2, D);   // onde o corpo está no chão, em px
+function mede(){
+  W = raiz.clientWidth; const alvo = $('.hero'); H = palco.parentElement ? (() => { const s = document.createElement('i'); s.style.cssText = 'position:absolute;height:var(--vh);width:1px;visibility:hidden'; document.body.append(s); const h = s.offsetHeight; s.remove(); return h; })() : innerHeight;
+  toque = matchMedia('(hover: none)').matches || W < 760; raiz.classList.toggle('toque', toque);
+  L = Math.round(calmo ? H : H * 1.7);
+  let geo; for (const c of chaos) geo = vesteChao(c, W, L);
+  chaos.forEach((c, i) => pinta(c, TENIS[i], geo.larg, geo.alt));
+  if (!calmo){
+    K = $('.meio').offsetHeight; PE = Math.min(H * (W < 760 ? .39 : .52), W * .82); C = PE * 1.5; B0 = H * (W < 760 ? .30 : .24);
+    if (W < 760) B0 = H * .34; else if (W / H < .85) B0 = H * .22;
+    FIM = K + 5 * L; raiz.style.setProperty('--longo', L + 'px'); raiz.style.setProperty('--curso', FIM + H + 'px'); BFIM = noCorpo(FIM) - B0;
+    for (const p of pes){ p.style.height = PE + 'px'; p.style.width = PE * .37 + 'px'; }
+    curso = caminho.offsetTop; pegadasNaTerra();
+  }
+  if (piso) piso.mede(); if (!calmo) portas.mede(); ultimo = null;
+}
+const base = i => H + K + i * L, chaoEm = g => clamp(Math.floor((g - H - K) / L), 0, 4);
+
+function pinta(art, t, larg, alt){ const h = Math.round(H * (W < 760 ? .4 : .52)); pintaNoChao(art, t, { W, H, larg, alt, h, topo: Math.round(L * (calmo ? .06 : .36) - (calmo ? 0 : h / 2)) }); }
+
+// ---------- o passo ----------
+// cada pé: 60% do ciclo parado no chão, 40% no ar. Tudo é função de b (quanto o corpo andou), então dá para voltar.
+const pos = (n, lado) => n < 1 ? 0 : clamp((n - lado * .5 + .3) * C, 0, BFIM);
+function passo(b, lado){
+  const t = b / C + lado * .5, n = Math.floor(t), u = t - n, de = pos(n, lado), para = pos(n + 1, lado), s = clamp((u - .6) / .4), e = s * s * (3 - 2 * s);
+  return { g: lerp(de, para, e), alto: para - de > 1 ? Math.sin(Math.PI * s) : 0, s, a: chaoEm(B0 + de), b: chaoEm(B0 + para) };
+}
+function pegadasNaTerra(){
+  marcas.forEach(m => m.el.remove()); marcas = []; const i = 3, fim = base(i + 1);
+  for (const lado of [0, 1]) for (let n = 0; n < 60; n++){ const g = B0 + pos(n, lado); if (g < base(i) + PE * .3 || g > fim - PE * .3) continue;
+    const el = document.createElement('i'); el.className = 'marca'; el.style.cssText = `--sola:url(img/sola-sobe.webp);height:${PE * .97}px;width:${PE * .42}px;left:${W / 2 + (lado ? 1 : -1) * PE * .235 - PE * .21}px;top:${fim - g - PE * .485}px;transform:rotate(${lado ? 4 : -4}deg) scaleX(${lado ? 1 : -1})`;
+    chaos[i].append(el); marcas.push({ el, b: (n - lado * .5 + .66) * C }); }
+}
+let ativo = null, vivo = 0, ultimo = null, chegada = calmo ? 1 : 0, placaAtiva = null;
+const troca = (img, src) => { if (img.dataset.src !== src){ img.dataset.src = src; img.src = src; } };
+function quadroCaminho(y, dt, vel){
+  const D = clamp(y - curso, 0, FIM); if (y > curso + FIM + H * 1.05) return;
+  vivo = lerp(vivo, Math.abs(vel) > 12 ? 1 : 0, 1 - Math.exp(-(Math.abs(vel) > 12 ? 14 : 5) * dt));
+  const poe = (el, gFim, alt) => { const t = H - (gFim - D), vis = t < H && t + alt > 0; if (el._v !== vis){ el._v = vis; el.style.visibility = vis ? 'visible' : 'hidden'; } if (vis) el.style.transform = `translate3d(0,${t.toFixed(1)}px,0)`; };
+  poe($h, H, H); poe($m, H + K, K); chaos.forEach((c, i) => poe(c, base(i + 1), L));
+  const B = noCorpo(D), b = B - B0, tam = W < 760 ? 1 : lerp(.86, 1, suave(0, H, D));
+  pes.forEach((p, lado) => {
+    const f = passo(b, lado), queda = 1 - clamp(chegada * 1.5 - lado * .5), alto = Math.max(f.alto * vivo, queda), y = H - (B0 + f.g - D), x = W / 2 + (lado ? 1 : -1) * PE * tam * .235, id = f.s < .5 ? f.a : f.b, m = suave(.36, .62, f.s);
+    p.style.transform = `translate3d(${(x - PE * .185).toFixed(1)}px,${(y - PE / 2).toFixed(1)}px,0) rotate(${((lado ? 4 : -4) + alto * (lado ? 1.5 : -1.5)).toFixed(2)}deg)`;
+    const [ia, ib] = $$('.t img', p); troca(ia, `img/${TENIS[f.a].id}-cima.webp`); if (f.a !== f.b) troca(ib, `img/${TENIS[f.b].id}-cima.webp`);
+    ia.style.opacity = f.a === f.b ? 1 : m < 1 ? 1 : 0; ib.style.opacity = f.a === f.b ? 0 : m; if (f.a !== f.b && m > 0) ia.style.opacity = 1 - suave(.5, 1, m);
+    p.children[1].style.scale = (tam * (1 + alto * .11)).toFixed(4); p.children[1].style.opacity = clamp((1 - queda) * 4);
+    const som = $('.sombra', p); troca(som, `img/${TENIS[id].id}-sombra.webp`); p.children[0].style.translate = `${(PE * (.018 + alto * .11)).toFixed(1)}px ${(PE * (.022 + alto * .13)).toFixed(1)}px`; p.children[0].style.scale = (tam * (.985 + alto * .08)).toFixed(4); p.children[0].style.opacity = ((.86 - alto * .46) * clamp((1 - queda) * 2)).toFixed(3);
+  });
+  for (const m of marcas){ const v = b > m.b; if (m.v !== v){ m.v = v; m.el.classList.toggle('fica', v); } }
+  const qual = D < H * .42 ? 'hero' : TENIS[chaoEm(B + PE * .1)].id;
+  if (qual !== placaAtiva){ placaAtiva = qual; $$('.placas .placa').forEach(e => e.classList.toggle('ativa', e.dataset.placa === qual)); $$('.atalhos a').forEach(a => a.hash === '#' + qual ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
+}
+
+// ---------- as portas ----------
+// a rolagem só dá a ordem de subir ou descer; o peso, a trava no joelho e o tranco são da física da porta
+const portas = (() => {
+  const sec = $('.portas'), lis = $$('.vaos li'), unica = $('.chapa.unica'), nova = el => ({ el, p: 0, v: 0, alvo: 0, tranco: 9, forca: 0, pousa: 0, feito: null });
+  const cinco = lis.map(li => nova($('.chapa', li))), so = nova(unica); let topo = 0, sobe = 400, uma = false, vez = 0, texto = -1, chave = '';
+  const frases = TENIS.map(t => t.porta);
+  // chapa de aço com a pintura por cima; dx = onde esta porta começa no letreiro que atravessa todas
+  async function chapa(cv, w, h, dx, escreve){
+    const q = Math.min(devicePixelRatio, 1.5), a = cv.width = Math.round(w * q), b = cv.height = Math.round(h * q), g = cv.getContext('2d', { willReadFrequently: true }), [aco] = await Promise.all([imagem('img/porta.webp'), fonte()]);
+    const ih = Math.max(h * 1.04, 780), iw = ih * aco.width / aco.height, ix = -((dx * .37 + 60) % Math.max(1, iw - w)); g.setTransform(q, 0, 0, q, 0, 0); g.drawImage(aco, ix, -8, iw, ih);
+    const lum = g.getImageData(0, 0, a, b), t = document.createElement('canvas'); t.width = a; t.height = b; const k = t.getContext('2d', { willReadFrequently: true }); k.setTransform(q, 0, 0, q, -dx * q, 0); k.fillStyle = '#EDEBDD'; escreve(k); const tinta = k.getImageData(0, 0, a, b); k.putImageData(gasta(tinta, lum.data, a, { chapa: true }), 0, 0);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); const som = g.createLinearGradient(0, 0, a, 0); som.addColorStop(0, '#0009'); som.addColorStop(Math.min(.2, 14 / w), '#0000'); som.addColorStop(1 - Math.min(.2, 10 / w), '#0000'); som.addColorStop(1, '#0007'); g.fillStyle = som; g.fillRect(0, 0, a, b); }
+  const caixa = (k, tx) => { const m = k.measureText(tx); return { w: m.actualBoundingBoxRight + m.actualBoundingBoxLeft, e: m.actualBoundingBoxLeft, h: k.measureText('H').actualBoundingBoxAscent }; };
+  function mede(){
+    uma = W < 760 || W / H < .85; raiz.classList.toggle('uma', uma); topo = sec.offsetTop; const alt = unica.parentElement.offsetHeight - (uma ? 104 : 112), nk = [W, H, uma].join(); if (nk === chave) return; chave = nk;
+    if (uma){ sobe = Math.round(H * .56); texto = -1; escreveUma(vez); }
+    else { // duas linhas; "usa tênis." continua inteira à vista quando as portas sobem
+      const LL = ['Rosto não', 'usa tênis.'], pe = 46; let fs = 100; const m = document.createElement('canvas').getContext('2d'); m.font = '900 100' + LETRA; const larg = Math.max(...LL.map(l => caixa(m, l).w)) / 100, cap = caixa(m, 'H').h / 100;
+      fs = Math.min(W * .93 / larg, (alt - pe - 96 - H * .43) / cap); const y2 = alt - pe, y1 = y2 - fs * cap * 1.24; sobe = Math.round(Math.min(y2 - fs * cap - 92, W * .37)); const x0 = W * .035;
+      lis.forEach((li, i) => chapa($('canvas', li), li.offsetWidth, alt, li.offsetLeft, k => { k.font = `900 ${fs}` + LETRA; [y1, y2].forEach((y, n) => { const c = caixa(k, LL[n]); k.save(); k.translate(x0, y); k.scale(W * .93 / c.w, 1); k.fillText(LL[n], c.e, 0); k.restore(); }); })); }
+    sec.style.setProperty('--sobe', sobe + 'px'); [...cinco, so].forEach(d => d.feito = null); }
+  function escreveUma(i){ if (texto === i) return; texto = i; const w = unica.offsetWidth, h = unica.offsetHeight; chapa($('canvas', unica), w, h, 0, k => { const L3 = frases[i], n = L3.length; k.font = '900 100' + LETRA; const cap = caixa(k, 'H').h / 100, larg = Math.max(...L3.map(l => caixa(k, l).w)) / 100, area = sobe - 96, fs = Math.min(w * .9 / larg, area / (cap * (n + (n - 1) * .24))); k.font = `900 ${fs}` + LETRA; const base = 88 + (area - fs * cap * (n + (n - 1) * .24)) * .6; L3.forEach((l, j) => k.fillText(l, w * .05 + caixa(k, l).e, base + fs * cap * (1 + j * 1.24))); }); }
+  function anda(d, dt){
+    d.tranco += dt; d.pousa -= dt;
+    if (d.p < d.alvo && d.pousa <= 0){ d.v = lerp(d.v, 1.75 * (.72 + .28 * Math.sin(d.p * 58)), 1 - Math.exp(-9 * dt)); d.p += d.v * dt; if (d.p >= 1){ d.p = 1; d.v = 0; d.tranco = 0; d.forca = .022; } }
+    else if (d.alvo === 0 && (d.p > 0 || d.v)){ d.v -= 6.4 * dt; d.p += d.v * dt; if (d.p <= 0){ d.p = 0; if (d.v < -.7){ d.v *= -.2; } else d.v = 0; d.tranco = 0; d.forca = .006; if (navigator.vibrate && uma && navigator.userActivation?.hasBeenActive) navigator.vibrate(12); } }
+    const treme = d.tranco < .8 ? Math.exp(-d.tranco * 8) * d.forca : 0, y = d.p - Math.abs(Math.sin(d.tranco * 34)) * treme * (d.p > .5 ? 1 : -1), giro = Math.sin(d.tranco * 30) * treme * 9;
+    const tr = `translate3d(0,${(-y * sobe).toFixed(1)}px,0) rotate(${(d.p > .5 ? giro : 0).toFixed(3)}deg)`; if (tr !== d.feito){ d.feito = tr; d.el.style.transform = tr; } }
+  function quadro(y, dt){
+    if (y < topo - H || y > topo + H * 5.6) return; const p = (y - topo) / (H * (uma ? 4.4 : 1.5));
+    if (!uma){ cinco.forEach((d, i) => { d.alvo = p > .07 + i * .105 ? 1 : 0; anda(d, dt); }); return; }
+    const quer = clamp(Math.floor(p * 5), 0, 4), abre = p > .035;
+    if (quer !== vez){ if (so.alvo === 1){ so.alvo = 0; so.v = 0; } if (so.p > .85 || texto === vez && so.p < .02) escreveUma(quer); if (so.p <= 0 && !so.v){ vez = quer; escreveUma(vez); lis.forEach((l, i) => l.classList.toggle('vez', i === vez)); so.pousa = .55; } }
+    else { if (so.p < .02) escreveUma(vez); if (so.alvo !== +abre){ so.alvo = +abre; if (!abre) so.v = 0; } }
+    anda(so, dt); }
+  lis[0].classList.add('vez');
+  $('.vaos').addEventListener('focusin', e => { if (calmo || !e.target.matches(':focus-visible')) return; const i = lis.findIndex(l => l.contains(e.target)), y = topo + (uma ? H * 4.4 * (i + .5) / 5 : H * 1.2); if (Math.abs(scrollY - y) > H * .5) lenis ? lenis.scrollTo(y, { duration: .8 }) : scrollTo(0, y); });
+  return { mede, quadro };
+})();
+
+// ---------- pise aqui ----------
+const piso = (() => {
+  const sec = $('.pise'), cv = $('canvas', sec), g = cv.getContext('2d'); let w, h, q, sola = 'corre', lista = [], lado = 1, ult = null, correndo = false, guiou = false; const carimbos = {};
+  async function carimbo(id){ if (carimbos[id]) return carimbos[id]; const i = await imagem(`img/sola-${id}.webp`), c = document.createElement('canvas'); c.width = 380; c.height = 780; const k = c.getContext('2d');
+    // água: mancha com borda macia, e o desenho da sola mais escuro por cima
+    const corpo = document.createElement('canvas'); corpo.width = 380; corpo.height = 780; const z = corpo.getContext('2d'); for (let a = 0; a < 12; a++) z.drawImage(i, 40 + Math.cos(a / 12 * 6.283) * 9, 40 + Math.sin(a / 12 * 6.283) * 9, 300, 700);
+    k.filter = 'blur(7px)'; k.globalAlpha = .4; k.drawImage(corpo, 0, 0); k.filter = 'blur(1.2px)'; k.globalAlpha = .75; k.drawImage(i, 40, 40, 300, 700); k.filter = 'none'; k.globalAlpha = 1; k.globalCompositeOperation = 'source-in'; k.fillStyle = '#676862'; k.fillRect(0, 0, 380, 780); return carimbos[id] = c; }
+  const compr = () => clamp(Math.min(w * (w < 760 ? .5 : .2), h * .3), 150, 290);
+  async function pisa(x, y, rumo){ const id = sola; lado = -lado;
+    if (rumo == null){ rumo = ult && Math.hypot(x - ult.x, y - ult.y) > 30 ? Math.atan2(y - ult.y, x - ult.x) + Math.PI / 2 : ult?.rumo ?? .35; }
+    const p = { x, y, rumo, lado, id, t: performance.now(), c: await carimbo(id) }; ult = p; lista.push(p); if (lista.length > 60) lista.shift(); if (!correndo){ correndo = true; requestAnimationFrame(desenha); } }
+  function desenha(){ const agora = performance.now(), T = compr(); g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, w, h);
+    lista = lista.filter(p => agora - p.t < 15000); for (const p of lista){ const v = (agora - p.t) / 1000, a = calmo ? 1 : Math.min(1, v / .07) * (1 - suave(5, 15, v)); g.save(); g.translate(p.x, p.y); g.rotate(p.rumo); g.scale(p.lado, 1); g.globalAlpha = a; g.drawImage(p.c, -T * .271, -T * .557, T * .543, T * 1.114); g.restore(); }
+    if (lista.length) requestAnimationFrame(desenha); else correndo = false; }
+  // alguém passa primeiro, para mostrar o que acontece
+  function guia(){ if (guiou) return; guiou = true; const T = compr(), n = clamp(Math.round(Math.hypot(w * (W < 760 ? .9 : .4), h * (W < 760 ? .3 : .84)) / (T * .62)) + 1, 4, 7); for (let i = 0; i < n; i++) setTimeout(() => { if (ult && !ult.guia && i) return; const t = i / (n - 1), x = lerp(-T * .1, w * (W < 760 ? .8 : .36), t), y = lerp(h * .92, W < 760 ? h * .62 : h * .08, t), r = Math.atan2(h * (W < 760 ? -.3 : -.84), w * (W < 760 ? .9 : .4)) + Math.PI / 2, d = i % 2 ? 1 : -1; pisa(x + Math.cos(r) * d * T * .22, y + Math.sin(r) * d * T * .22, r).then(() => { if (ult) ult.guia = true; }); }, calmo ? 0 : 250 + i * 330); }
+  $('.pisar', sec).addEventListener('click', e => { const r = sec.getBoundingClientRect(); if (e.detail === 0){ const T = compr(), a = ult || { x: w * .15, y: h * .8, rumo: .9 }; let x = a.x + Math.sin(a.rumo) * T * .8, y = a.y - Math.cos(a.rumo) * T * .8, rumo = a.rumo; if (x < 40 || x > w - 40 || y < 60 || y > h - 60){ rumo = Math.atan2(h / 2 - a.y, w / 2 - a.x) + Math.PI / 2; x = a.x + Math.sin(rumo) * T * .8; y = a.y - Math.cos(rumo) * T * .8; } pisa(x, y, rumo); } else pisa(e.clientX - r.left, e.clientY - r.top); });
+  $('.solas').addEventListener('click', e => { const b = e.target.closest('[data-sola]'); if (!b) return; sola = b.dataset.sola; $$('[data-sola]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting){ o.disconnect(); guia(); } }, { threshold: .55 }).observe(sec);
+  return { mede(){ w = sec.clientWidth; h = sec.clientHeight; q = Math.min(devicePixelRatio, 1.5); cv.width = w * q; cv.height = h * q; } };
+})();
+
+iniciaSacola({ parar: () => lenis?.stop(), seguir: () => lenis?.start(), verTenis: () => vai($('#vitrine')) });
+
+// ---------- rolagem e laço ----------
+let lenis = null; const $h = $('.hero'), $m = $('.meio');
+function vai(alvo){ const i = TENIS.findIndex(t => '#' + t.id === alvo), y = typeof alvo === 'string' ? (i >= 0 && !calmo ? curso + base(i) - H * .5 + L * .42 : $(alvo).getBoundingClientRect().top + scrollY) : alvo.getBoundingClientRect().top + scrollY; lenis ? lenis.scrollTo(y, { duration: clamp(Math.abs(y - scrollY) / 1800, .9, 2.6) }) : scrollTo(0, y); }
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); vai(a.hash); const s = $(a.hash); if (s && !a.closest('.atalhos')){ s.tabIndex = -1; s.focus({ preventScroll: true }); } });
+if (!calmo) raiz.classList.add('anda');
+mede(); document.fonts.ready.then(mede); addEventListener('load', mede);
+{ const t = TENIS.find(t => '#' + t.id === location.hash); if (t && !calmo && !performance.getEntriesByType('navigation')[0]?.type.includes('back')) scrollTo(0, curso + base(TENIS.indexOf(t)) - H * .5 + L * .42); else if (location.hash === '#vitrine') $('#vitrine').scrollIntoView(); }
+let lw = innerWidth, lh = innerHeight; addEventListener('resize', () => { if (toque && innerWidth === lw && Math.abs(innerHeight - lh) < 140) return; lw = innerWidth; lh = innerHeight; mede(); });
+if (!calmo){
+  if (window.Lenis) lenis = new Lenis({ lerp: .1 });
+  for (const t of TENIS) for (const v of ['cima', 'sombra']) imagem(`img/${t.id}-${v}.webp`);
+  let antes = performance.now(), yA = scrollY, pronto = false; Promise.race([Promise.all([imagem('img/corre-cima.webp'), document.fonts.ready]), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(() => pronto = true, 250));
+  const laco = agora => { const real_dt = (agora - antes) / 1000, dt = Math.min(real_dt, .05); antes = agora; lenis?.raf(agora); const y = scrollY, vel = (y - yA) / Math.max(dt, .001); yA = y;
+    if (pronto && chegada < 1) chegada = Math.min(1, chegada + Math.min(real_dt, .2) / .75);
+    if (!document.hidden && (y !== ultimo || vivo > .002 || chegada < 1)){ quadroCaminho(y, dt, vel); ultimo = y; } if (!document.hidden) portas.quadro(y, dt);
+    requestAnimationFrame(laco); };
+  requestAnimationFrame(laco);
+}
+</script>
+</body>
+</html>
