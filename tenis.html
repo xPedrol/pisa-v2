@@ -23,7 +23,7 @@
 .nevoa{ position:absolute; left:0; right:0; top:calc(var(--yh) - 60px); height:26%; -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); -webkit-mask:linear-gradient(#0000,#000 26%,#000 40%,#0000); mask:linear-gradient(#0000,#000 26%,#000 40%,#0000) }
 .luz{ position:absolute; inset:0; background:radial-gradient(70% 60% at 46% 62%,#fff2,#0000 60%),linear-gradient(#0000 60%,#0006) }
 .sombra-pe{ position:absolute; left:0; top:0; border-radius:50%; background:#07090b; will-change:transform }
-.peca{ position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform } .peca :is(img,canvas){ width:100%; height:auto; transition:translate .5s var(--assenta) } .peca canvas{ position:absolute; left:0 } .peca canvas + img{ visibility:hidden }
+.pilha{ position:absolute; inset:0; z-index:3; opacity:0; pointer-events:none } .peca{ pointer-events:auto; position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform } .peca :is(img,canvas){ width:100%; height:auto; transition:translate .5s var(--assenta) } .peca canvas{ position:absolute; left:0; top:0 } .peca canvas + img{ visibility:hidden }
 .peca.solta:hover :is(img,canvas){ translate:0 -10px }
 .dentro .ficha{ position:absolute; z-index:6; left:var(--margem); top:calc(var(--margem) + 74px); transition:clip-path .45s var(--desce),transform .45s var(--desce),visibility 0s .45s } .andou-dentro .ficha{ clip-path:inset(0 100% 0 0); transform:translateX(-30px); visibility:hidden }
 .dentro .ficha .frase{ font-size:30px; line-height:1.08; font-weight:600; margin:0 0 10px } .ficha .preco{ font-size:26px } .ficha .onde{ margin:0 } .ficha .linha{ margin-bottom:18px; align-items:baseline }
@@ -63,7 +63,7 @@ fieldset{ border:0; padding:0; margin:22px 0 0 } legend{ font-weight:600; paddin
   .giz{ left:2%; right:2% } .giz.reta{ left:12% } .cm{ left:0; transform:translate(0,50%); font-size:31px; padding:10px 10px 8px } .cm small{ font-size:14px } .regua .par-parado{ left:65% } .proximo .par-parado{ height:min(58vh,78vw) }
 }
 .lista-pecas{ display:grid; gap:10px; padding:var(--margem); background:var(--calcario) } .lista-pecas .legenda{ position:static; visibility:visible; clip-path:none; width:auto; min-height:0 }
-html.calmo .dentro, html.calmo .assina{ height:auto } html.calmo .cenario, html.calmo .folha{ position:relative }
+html.calmo .dentro, html.calmo .assina{ height:auto } html.calmo .folha{ position:relative } .folga{ height:calc(var(--vh)*.8) } .lista-pecas{ position:relative; z-index:7 }
 </style>
 </head>
 <body>
@@ -81,6 +81,7 @@ html.calmo .dentro, html.calmo .assina{ height:auto } html.calmo .cenario, html.
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script type="module">
 import { $, $$, clamp, lerp, suave, raiz, calmo, real, TENIS, PECAS, TAMANHOS, acha, link, par, textura, imagem, fonte, LETRA, vesteChao, gasta, pintaNoChao, iniciaSacola } from './comum.js';
+import { encaixa } from './encaixe.js';
 const t = acha(new URLSearchParams(location.search).get('m')) || TENIS[0], prox = TENIS[(TENIS.indexOf(t) + 1) % 5], [corMarca, forca, mistura] = t.marca;
 document.title = `${t.nome}: ${t.onde.toLowerCase()} | PISA`; $('[data-volta]').href = 'index.html#' + t.id; raiz.classList.toggle('calmo', calmo); raiz.style.setProperty('--tinta', t.tinta.join(' '));
 const pe = n => (n + 2) * 2 / 3 - 1.5, cm = n => pe(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -91,7 +92,7 @@ $('main').innerHTML = `
   <div class="fundo" style="--img:url(img/fundo-${t.id}.webp)"></div><canvas class="piso-longe" aria-hidden="true"></canvas><div class="nevoa"></div><div class="luz"></div>
   <h1 class="so-leitor" id="t-nome">${t.nome}</h1>
   <div class="sombra-pe a"></div><div class="sombra-pe b"></div>
-  ${[3, 2, 1, 0].map(i => `<div class="peca" data-peca="${i}"><img src="img/${t.id}-${PECAS[i][0]}.webp" alt="${i ? '' : 'Tênis ' + t.nome + ' visto de lado'}"></div>`).join('')}
+  <div class="pilha">${[3, 2, 1, 0].map(i => `<div class="peca" data-peca="${i}"><img src="img/${t.id}-${PECAS[i][0]}.webp" alt="${i ? '' : 'Tênis ' + t.nome + ' visto de lado'}"></div>`).join('')}</div>
   <div class="placa ficha"><p class="frase">${t.frase}</p><div class="linha"><p class="onde">${t.onde}</p><p class="preco">${real(t.preco)}</p></div><a class="botao" href="#medida">Escolher tamanho</a></div>
   ${PECAS.map(([, nome], i) => `<div class="legenda ${i % 2 ? 'esq' : 'dir'}"><h2>${nome}</h2><p>${t.pecas[i]}</p></div>`).join('')}
 </div></section>
@@ -110,7 +111,9 @@ $('.pe-pagina nav').innerHTML = TENIS.map(x => `<a href="${link(x.id)}"${x === t
 // ---------- medidas ----------
 const cen = $('.cenario'), dentro = $('.dentro'), assina = $('.assina'), folha = $('.folha'), medida = $('.medida'), pecas = $$('.peca').sort((a, b) => a.dataset.peca - b.dataset.peca), legs = $$('.legenda'), sa = $('.sombra-pe.a'), sb = $('.sombra-pe.b'), topoEl = $('.topo');
 const NAT = await Promise.all(PECAS.map(([p]) => imagem(`img/${t.id}-${p}.webp`).then(i => [i.naturalWidth, i.naturalHeight])));
-const molda = encaixa(await Promise.all(PECAS.map(([p]) => imagem(`img/${t.id}-${p}.webp`))));
+const encaixe = encaixa(t, await Promise.all(PECAS.map(([p]) => imagem(`img/${t.id}-${p}.webp`))), pecas), pilha = $('.pilha');
+// sem movimento: o tênis abre montado e, ao rolar, passa direto para as peças separadas
+if (calmo){ const f = document.createElement('div'); f.className = 'folga'; dentro.append(f); }
 if (calmo && matchMedia('(max-width:760px),(max-aspect-ratio:17/20)').matches){ const l = document.createElement('div'); l.className = 'lista-pecas'; l.append(...legs); dentro.append(l); }
 let W, H, yh, yc, em, tD, tA, tM, ls, G = {};
 function mede(){
@@ -118,33 +121,13 @@ function mede(){
   const [a, b] = t.encaixe, larg = NAT[0][0], h = NAT.map(n => n[1]), inteiro = h[0] - a + h[2] - b + h[3], k = Math.min(W * (em ? .86 : .54), 980, (yc - (em ? 96 : 104)) / inteiro * larg) / larg, gap = H * (em ? .022 : .045), topo = em ? 84 : 92, soma = h.reduce((x, y) => x + y), s = Math.min(em ? .92 : .86, (yc + (em ? H * .1 : 26) - topo - 3 * gap) / (soma * k), em ? 1 : (W - 2 * 312) / (larg * k)), fim = yc + (em ? H * .1 : 26), y0 = yc - inteiro * k;
   // fechado: y de cada peça na pilha encaixada. aberto: de baixo para cima, com folga
   const fe = [y0, y0 + (h[0] - a - 26) * k, y0 + (h[0] - a) * k, y0 + (h[0] - a + h[2] - b) * k], ab = []; let y = fim; for (const i of [3, 2, 1, 0]){ y -= h[i] * k * s; ab[i] = y; y -= gap; }
-  G = { k, s, larg, h, fe, ab, x: W * (em ? .5 : .5) }; pecas.forEach((p, i) => { p.style.width = larg * k + 'px'; p.style.zIndex = [3, 1, t.id === 'fica' ? 1 : 2, t.id === 'fica' ? 2 : 1][i]; });
+  G = { k, s, larg, h, fe, ab, x: W * (em ? .5 : .5) }; pecas.forEach((p, i) => { p.style.width = larg * k + 'px'; p.style.zIndex = encaixe.frente[i]; });
   legs.forEach((l, i) => { if (em){ l.style.transform = ''; return; } const lado = i % 2 ? -1 : 1, meio = larg * k * s / 2 + 26, x = lado > 0 ? Math.min(G.x + meio, W - 264 - 24) : Math.max(24, G.x - meio - 264); l.style.transform = `translate(${x}px,${clamp(ab[i] + h[i] * k * s / 2 - l.offsetHeight / 2, 92, H - l.offsetHeight - 24)}px)`; });
   const Ws = larg * k; sa.style.cssText = `width:${Ws * .96}px;height:${Ws * .085}px;filter:blur(${Ws * .02}px)`; sb.style.cssText = `width:${Ws * .8}px;height:${Ws * .035}px;filter:blur(${Ws * .007}px)`;
   const hf = folha.offsetHeight; ls = Math.min(W * (em ? .84 : .56), hf * 1.02); const ya = hf * (em ? .62 : .67); folha.style.setProperty('--ls', ls + 'px'); folha.style.setProperty('--ya', ya + 'px'); $('.risco').style.top = ya + ls * .205 + 'px';
   let g = vesteChao(folha, W, hf); pintaNoChao(folha, t, { W, H: hf, ...g, topo: Math.round(em ? 92 : hf * .07), h: Math.round(hf * (em ? .3 : .42)), lado: em ? .06 : .14, linhas: ['É ASSIM QUE', 'ELE ASSINA.'] });
   vesteChao(medida, W, medida.offsetHeight); const px = $('.proximo'); g = vesteChao(px, W, px.offsetHeight); pintaNoChao(px, prox, { W, H: px.offsetHeight, ...g, topo: Math.round(px.offsetHeight * .1), h: Math.round(px.offsetHeight * .72) });
   tD = dentro.offsetTop; tA = assina.offsetTop; tM = medida.offsetTop; pisoLonge(); feito = null;
-}
-
-// ---------- encaixe ----------
-// cada peça foi fotografada solta e as curvas não batem. fechadas, coluna a coluna, a entressola estica
-// até entrar debaixo do cabedal e o solado se curva até encostar nela; abertas, voltam à forma da foto. cima e baixo: 1 = encaixado, 0 = solto
-function encaixa([cab, , ent, sol]){
-  const L = ent.naturalWidth, A = ent.naturalHeight, [a, b] = t.encaixe, SOBRA = 8, R = 10;
-  const borda = img => { const c = document.createElement('canvas'), h = img.naturalHeight; c.width = L; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, L, h).data, cheio = (x, y) => d[(y * L + x) * 4 + 3] > 128;
-    return Array.from({ length: L }, (_, x) => { let c = 0, f = h - 1; while (c < h && !cheio(x, c)) c++; while (f > c && !cheio(x, f)) f--; return c < h ? [c, f] : null; }); };
-  const bc = borda(cab), be = borda(ent), bs = borda(sol), alt = x => be[x] ? be[x][1] - be[x][0] : 0;
-  // nas pontas arredondadas o contorno foge: vale o vão medido um pouco para dentro, afinando com a própria peça
-  const x0 = Math.round(L * .05), x1 = L - 1 - x0, dentro = x => clamp(x, x0, x1), afina = x => x === dentro(x) ? 1 : clamp(alt(x) / (alt(dentro(x)) * .7));
-  const liso = (v, ponta) => { const m = v.map((_, x) => Math.max(...v.slice(Math.max(0, x - R), x + R + 1))); return m.map((_, x) => { const j = m.slice(Math.max(0, x - R), x + R + 1); return j.reduce((p, q) => p + q) / j.length * ponta(x); }); };
-  const vao = (f, ponta) => liso(be.map((_, x) => { x = dentro(x); return Math.max(0, f(x)); }), ponta);
-  const sobe = vao(x => bc[x] && be[x] ? cab.naturalHeight - a + be[x][0] - bc[x][1] + SOBRA : 0, afina), curva = vao(x => bs[x] && be[x] ? A - b + bs[x][0] - be[x][1] + SOBRA : 0, () => 1);
-  // desl: quanto a coluna sobe; estica: o pé dela fica no lugar
-  const tela = (n, img, bs, desl, estica) => { const h = img.naturalHeight, P = Math.ceil(Math.max(...desl)) + 1, cv = document.createElement('canvas'), g = cv.getContext('2d'); let antes = null; cv.width = L; cv.height = h + P; cv.style.top = -P / h * 100 + '%'; pecas[n].prepend(cv);
-    return m => { m = +m.toFixed(3); if (m === antes) return; antes = m; g.clearRect(0, 0, L, cv.height);
-      for (let x = 0; x < L; x++) if (bs[x]){ const c = Math.max(0, bs[x][0] - 1), a = Math.min(h, bs[x][1] + 2) - c, d = desl[x] * m; g.drawImage(img, x, c, 1, a, x, P + c - d, 1, a + (estica ? d : 0)); } }; };
-  const e = tela(2, ent, be, sobe, true), s = tela(3, sol, bs, curva, false); return (cima, baixo) => { e(cima); s(baixo); };
 }
 
 // ---------- o chão em perspectiva, com o nome pintado ----------
@@ -170,14 +153,14 @@ async function pisoLonge(){
 let feito = null, chegada = calmo ? 1 : 0, perto = -1;
 const seco = x => 1 - Math.pow(1 - clamp(x), 3);
 function quadroDentro(y){
-  const p = calmo ? .62 : clamp((y - tD) / (H * 3.2)), quando = [[.08, .3], [.15, .36], [.21, .42], [.24, .44]], volta = suave(.84, .97, p);
-  const abre = quando.map(([a, b]) => suave(a, b, p) * (1 - volta)), queda = 1 - seco(chegada), geral = abre[0]; molda(1 - abre[0], 1 - abre[2]);
+  const p = calmo ? (y - tD > H * .2 ? .62 : 0) : clamp((y - tD) / (H * 3.2)), quando = [[.08, .3], [.15, .36], [.21, .42], [.24, .44]], volta = suave(.84, .97, p);
+  const abre = quando.map(([a, b]) => suave(a, b, p) * (1 - volta)), queda = 1 - seco(chegada), geral = abre[0]; encaixe.pinta(1 - abre[0], 1 - abre[2]);
   G.fe.forEach((fe, i) => { const e = abre[i], esc = lerp(1, G.s, geral), larg = G.larg * G.k * esc; const base = yc - (yc - fe) * esc, gx = G.x + (em ? 0 : W * (W < 1500 ? .085 : .035) * (1 - geral)), yy = lerp(base, G.ab[i], e) - queda * H * .16;
     pecas[i].style.transform = `translate3d(${(gx - larg / 2).toFixed(1)}px,${yy.toFixed(1)}px,0) scale(${esc.toFixed(4)})`; if (i === 1) pecas[i].style.opacity = clamp(abre[1] * 9); pecas[i].classList.toggle('solta', e > .95); });
-  if (!calmo) pecas.forEach(e => e.dataset.peca !== '1' && (e.style.opacity = clamp((1 - queda) * 5)));
+  pilha.style.opacity = clamp((1 - queda) * 5);
   const chaoY = lerp(yc, G.ab[3] + G.h[3] * G.k * G.s, abre[3]), Ws = G.larg * G.k, es = lerp(1, G.s, geral) * (1 + queda * .12), f = (1 - queda * .7) * (1 - geral * .18); const gx = G.x + (em ? 0 : W * (W < 1500 ? .085 : .035) * (1 - geral)); sa.style.transform = `translate(${gx - Ws * .48}px,${chaoY - Ws * .046}px) scale(${es})`; sa.style.opacity = .62 * f; sb.style.transform = `translate(${gx - Ws * .4}px,${chaoY - Ws * .022}px) scale(${es})`; sb.style.opacity = .85 * f * (1 - queda);
-  cen.classList.toggle('andou-dentro', !calmo && p > .06); const aberto = i => abre[i] > .72;
-  const vez = em ? (p > .3 && p < .84 ? clamp(Math.floor((p - .3) / .135), 0, 3) : -1) : null; legs.forEach((l, i) => l.classList.toggle('vez', em ? (calmo ? false : vez === i) : aberto(i)));
+  cen.classList.toggle('andou-dentro', p > .06); const aberto = i => abre[i] > .72;
+  const vez = em ? (!calmo && p > .3 && p < .84 ? clamp(Math.floor((p - .3) / .135), 0, 3) : -1) : null; legs.forEach((l, i) => l.classList.toggle('vez', em ? (calmo ? false : vez === i) : aberto(i)));
   if (em && vez !== perto){ perto = vez; pecas.forEach((e, i) => { e.style.filter = vez < 0 || vez === i ? '' : 'brightness(.72) saturate(.75)'; e.style.transition = 'filter .3s'; }); }
 }
 const mp = $('.marca-pe'), pis = $('.pisante'), gira = $('.gira'), sp = $('.som-pe');
